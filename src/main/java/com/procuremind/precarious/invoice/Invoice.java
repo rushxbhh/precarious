@@ -1,11 +1,11 @@
 package com.procuremind.precarious.invoice;
 
-import com.procuremind.precarious.event.AnalysisEvent;
 import com.procuremind.precarious.purchaseorder.PurchaseOrder;
 import com.procuremind.precarious.vendor.Vendor;
+import com.procuremind.precarious.event.AnalysisEvent;
+import com.procuremind.precarious.invoice.InvoiceStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
@@ -50,7 +50,7 @@ public class Invoice {
     private BigDecimal totalAmount;
 
     @Column(nullable = false)
-    @Enumerated(EnumType.STRING)
+    @Enumerated(jakarta.persistence.EnumType.STRING)
     private InvoiceStatus status;
 
     @Column(name = "created_at", insertable = false, updatable = false)
