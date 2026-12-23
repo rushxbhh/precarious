@@ -1,0 +1,14 @@
+CREATE EXTENSION IF NOT EXISTS vector;
+CREATE TABLE vendors (id UUID PRIMARY KEY, vendor_code VARCHAR(50) NOT NULL UNIQUE, name VARCHAR(150) NOT NULL, email VARCHAR(150), payment_terms VARCHAR(100), created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE purchase_orders (id UUID PRIMARY KEY, po_number VARCHAR(50) NOT NULL UNIQUE, vendor_id UUID NOT NULL REFERENCES vendors(id), order_date DATE NOT NULL, total_amount NUMERIC(15,2) NOT NULL, status VARCHAR(30) NOT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT chk_po_amount CHECK (total_amount >= 0));
+CREATE TABLE purchase_order_items (id UUID PRIMARY KEY, purchase_order_id UUID NOT NULL REFERENCES purchase_orders(id) ON DELETE CASCADE, description VARCHAR(255) NOT NULL, quantity NUMERIC(12,3) NOT NULL CHECK (quantity > 0), unit_price NUMERIC(15,2) NOT NULL CHECK (unit_price >= 0));
+CREATE TABLE invoices (id UUID PRIMARY KEY, invoice_number VARCHAR(50) NOT NULL, vendor_id UUID NOT NULL REFERENCES vendors(id), purchase_order_id UUID REFERENCES purchase_orders(id), invoice_date DATE NOT NULL, total_amount NUMERIC(15,2) NOT NULL CHECK (total_amount >= 0), status VARCHAR(30) NOT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT uq_vendor_invoice UNIQUE (vendor_id, invoice_number));
+CREATE TABLE invoice_items (id UUID PRIMARY KEY, invoice_id UUID NOT NULL REFERENCES invoices(id) ON DELETE CASCADE, description VARCHAR(255) NOT NULL, quantity NUMERIC(12,3) NOT NULL CHECK (quantity > 0), unit_price NUMERIC(15,2) NOT NULL CHECK (unit_price >= 0));
+CREATE TABLE goods_receipts (id UUID PRIMARY KEY, grn_number VARCHAR(50) NOT NULL UNIQUE, purchase_order_id UUID NOT NULL REFERENCES purchase_orders(id), received_date DATE NOT NULL);
+CREATE TABLE goods_receipt_items (id UUID PRIMARY KEY, goods_receipt_id UUID NOT NULL REFERENCES goods_receipts(id) ON DELETE CASCADE, description VARCHAR(255) NOT NULL, quantity_received NUMERIC(12,3) NOT NULL CHECK (quantity_received > 0));
+CREATE TABLE source_documents (id UUID PRIMARY KEY, document_type VARCHAR(30) NOT NULL, file_name VARCHAR(255) NOT NULL, storage_path VARCHAR(500) NOT NULL, content_type VARCHAR(100) NOT NULL, uploaded_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE audit_events (id UUID PRIMARY KEY, invoice_id UUID REFERENCES invoices(id), event_type VARCHAR(50) NOT NULL, details TEXT, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX idx_invoice_vendor ON invoices(vendor_id);
+CREATE INDEX idx_invoice_status ON invoices(status);
+CREATE INDEX idx_po_vendor ON purchase_orders(vendor_id);
+CREATE INDEX idx_audit_invoice ON audit_events(invoice_id);

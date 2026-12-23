@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: precarious-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: procuremind
+      POSTGRES_USER: procuremind_user
+      POSTGRES_PASSWORD: procuremind_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - precarious_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U procuremind_user -d procuremind"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+volumes:
+  precarious_data:

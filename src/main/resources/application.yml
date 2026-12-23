@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: precarious
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/procuremind}
+    username: ${DB_USERNAME:procuremind_user}
+    password: ${DB_PASSWORD:procuremind_dev}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+server:
+  port: 8080
+app:
+  upload-dir: uploads
+logging:
+  level:
+    com.procuremind: INFO
